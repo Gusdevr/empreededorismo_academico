@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jornada do Empreendedor: Guia Interativo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The application is structured as a thematic journey through four key stages of entrepreneurship: Mentalidade, Ideação, Planejamento, and Execução. This non-linear, task-oriented design replaces the report's linear chapter structure to improve user engagement and conceptual understanding. Users navigate via a top bar, and each section uses interactive elements (charts, clickable diagrams, calculators) to present information dynamically. This was chosen to transform passive reading into an active, exploratory learning experience, allowing users to connect related concepts (like BMC and pricing) within a single, logical context. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: 10 Entrepreneurial Characteristics -> Goal: Self-assessment -> Viz: Interactive Radar Chart (Chart.js) -> Interaction: Buttons update the chart, showing a personal profile. Justification: More engaging and personalized than a static list.
+        - Report Info: Design Thinking Process -> Goal: Explain idea generation -> Viz: Clickable HTML/CSS Flowchart -> Interaction: Clicking a stage reveals details. Justification: Simplifies a complex process into digestible, interactive steps.
+        - Report Info: Business Model Canvas & Pricing -> Goal: Provide practical tools -> Viz: Clickable BMC Grid (HTML), Markup Calculator (JS), Bar Chart (Chart.js) -> Interaction: Click for info, input for calculation, slider updates chart. Justification: Makes abstract concepts tangible and immediately applicable.
+        - Report Info: 4 Ps of Marketing & Case Studies -> Goal: Show real-world application -> Viz: Interactive 4 Ps Diagram (HTML), Case Study Carousel (HTML/JS) -> Interaction: Hover for definitions, click to navigate cases. Justification: Enhances engagement and efficiently presents multiple examples.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #404040;
+        }
+        .nav-button {
+            transition: all 0.3s ease;
+        }
+        .nav-button.active {
+            background-color: #A58D78;
+            color: #FFFFFF;
+        }
+        .nav-button:not(.active):hover {
+            background-color: #EAE3DD;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border: 1px solid #EAE3DD;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .bmc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+        .bmc-block {
+            cursor: pointer;
+            padding: 1rem;
+            border: 1px solid #EAE3DD;
+            border-radius: 0.5rem;
+            background-color: #F9F6F3;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+        .bmc-block:hover {
+            background-color: #EAE3DD;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-10 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <h1 class="text-2xl font-bold text-[#A58D78]">Jornada do Empreendedor</h1>
+                <nav class="hidden md:flex space-x-2">
+                    <button class="nav-button active px-4 py-2 rounded-md text-sm font-medium" data-target="mentalidade">Mentalidade</button>
+                    <button class="nav-button px-4 py-2 rounded-md text-sm font-medium" data-target="ideacao">Ideação</button>
+                    <button class="nav-button px-4 py-2 rounded-md text-sm font-medium" data-target="planejamento">Planejamento</button>
+                    <button class="nav-button px-4 py-2 rounded-md text-sm font-medium" data-target="execucao">Execução</button>
+                </nav>
+                <div class="md:hidden">
+                    <select id="mobile-nav" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                        <option value="mentalidade" selected>Mentalidade</option>
+                        <option value="ideacao">Ideação</option>
+                        <option value="planejamento">Planejamento</option>
+                        <option value="execucao">Execução</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <section id="mentalidade" class="content-section active">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Módulo 1: A Mentalidade Empreendedora</h2>
+                <p class="mt-4 text-lg text-gray-600">Descubra as características que definem um empreendedor de sucesso e avalie seu próprio perfil.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h3 class="text-2xl font-semibold mb-4">As 10 Características do Comportamento Empreendedor</h3>
+                    <p class="mb-6 text-gray-600">Clique nas características abaixo para ver seu perfil no gráfico. Estas não são traços inatos, mas comportamentos que podem ser desenvolvidos para aumentar suas chances de sucesso.</p>
+                    <div id="cce-buttons" class="flex flex-wrap gap-2"></div>
+                    <div id="cce-info" class="mt-6 p-4 bg-gray-50 rounded-lg min-h-[100px]">
+                        <h4 class="font-bold text-lg text-[#A58D78]">Selecione uma característica</h4>
+                        <p class="text-gray-600">Clique em um botão para ver a descrição aqui.</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="cceChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="ideacao" class="content-section">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Módulo 2: Da Ideia à Validação</h2>
+                <p class="mt-4 text-lg text-gray-600">Aprenda a gerar ideias inovadoras e a validá-las no mercado antes de investir pesado.</p>
+            </div>
+            
+            <h3 class="text-2xl font-semibold mb-2 text-center">O Processo do Design Thinking</h3>
+            <p class="text-center text-gray-600 mb-8">Uma abordagem centrada no ser humano para resolver problemas e criar soluções que as pessoas realmente desejam. Clique em cada etapa para saber mais.</p>
+            
+            <div id="design-thinking-process" class="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-0"></div>
+            
+            <div id="design-thinking-info" class="mt-8 max-w-3xl mx-auto p-6 card">
+                <h4 class="font-bold text-xl text-[#A58D78]">Selecione uma etapa do processo</h4>
+                <p class="text-gray-600 mt-2">Clique em um dos cartões acima para ver a descrição detalhada aqui.</p>
+            </div>
+        </section>
+
+        <section id="planejamento" class="content-section">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Módulo 3: Planejamento Estratégico</h2>
+                <p class="mt-4 text-lg text-gray-600">Estruture sua ideia de negócio e entenda sua viabilidade financeira.</p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="text-2xl font-semibold mb-4">Business Model Canvas Interativo</h3>
+                    <p class="mb-6 text-gray-600">O Canvas é um mapa visual com as 9 partes mais importantes de um negócio. Clique em cada bloco para entender o que ele representa e como preenchê-lo.</p>
+                    <div class="bmc-grid"></div>
+                    <div id="bmc-info" class="mt-6 p-4 bg-gray-50 rounded-lg min-h-[120px]">
+                         <h4 class="font-bold text-lg text-[#A58D78]">Selecione um bloco</h4>
+                        <p class="text-gray-600">Clique em um bloco do Canvas para ver a descrição.</p>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-semibold mb-4">Ferramentas Financeiras Rápidas</h3>
+                    <div class="space-y-8">
+                        <div class="card p-6">
+                            <h4 class="font-bold text-lg text-[#A58D78] mb-2">Calculadora de Preço de Venda (Markup)</h4>
+                            <p class="text-sm text-gray-600 mb-4">Descubra o preço de venda ideal para seu produto com base nos seus custos e lucro desejado.</p>
+                            <div class="space-y-3">
+                                <div>
+                                    <label for="cost" class="block text-sm font-medium text-gray-700">Custo do Produto (R$)</label>
+                                    <input type="number" id="cost" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" placeholder="20.00">
+                                </div>
+                                <div>
+                                    <label for="expenses" class="block text-sm font-medium text-gray-700">Despesas Totais (%)</label>
+                                    <input type="number" id="expenses" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" placeholder="25">
+                                </div>
+                                <div>
+                                    <label for="profit" class="block text-sm font-medium text-gray-700">Lucro Desejado (%)</label>
+                                    <input type="number" id="profit" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" placeholder="15">
+                                </div>
+                                <button id="calculatePrice" class="w-full bg-[#A58D78] text-white font-bold py-2 px-4 rounded-md hover:bg-[#8e7661] transition-colors">Calcular Preço</button>
+                                <div id="priceResult" class="text-center font-bold text-xl mt-4"></div>
+                            </div>
+                        </div>
+                        <div class="card p-6">
+                            <h4 class="font-bold text-lg text-[#A58D78] mb-2">Estrutura Jurídica por Faturamento</h4>
+                            <p class="text-sm text-gray-600 mb-4">Veja qual porte de empresa (MEI, ME, EPP) se encaixa no seu faturamento anual projetado.</p>
+                            <div class="chart-container h-64 md:h-80">
+                                <canvas id="structureChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="execucao" class="content-section">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Módulo 4: Execução e Crescimento</h2>
+                <p class="mt-4 text-lg text-gray-600">Leve seu produto ao mercado e inspire-se com histórias de sucesso brasileiras.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="text-2xl font-semibold mb-4">Os 4 Ps do Marketing</h3>
+                    <p class="mb-6 text-gray-600">Entenda os pilares do marketing para posicionar sua oferta de forma coerente. Passe o mouse sobre cada "P" para ver a descrição.</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="marketing-p-card card p-6 text-center" data-p="produto">
+                            <div class="text-4xl mb-2">📦</div>
+                            <h4 class="font-bold text-xl">Produto</h4>
+                        </div>
+                        <div class="marketing-p-card card p-6 text-center" data-p="preco">
+                            <div class="text-4xl mb-2">💲</div>
+                            <h4 class="font-bold text-xl">Preço</h4>
+                        </div>
+                        <div class="marketing-p-card card p-6 text-center" data-p="praca">
+                            <div class="text-4xl mb-2">🏪</div>
+                            <h4 class="font-bold text-xl">Praça</h4>
+                        </div>
+                        <div class="marketing-p-card card p-6 text-center" data-p="promocao">
+                            <div class="text-4xl mb-2">📢</div>
+                            <h4 class="font-bold text-xl">Promoção</h4>
+                        </div>
+                    </div>
+                     <div id="marketing-p-info" class="mt-6 p-4 bg-gray-50 rounded-lg min-h-[120px]">
+                        <h4 class="font-bold text-lg text-[#A58D78]">Passe o mouse sobre um pilar</h4>
+                        <p class="text-gray-600">A descrição aparecerá aqui.</p>
+                    </div>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-2xl font-semibold mb-4">Estudos de Caso: Gigantes Brasileiros</h3>
+                    <div id="case-study-content"></div>
+                    <div class="flex justify-center mt-4 space-x-4">
+                        <button id="prev-case" class="bg-[#A58D78] text-white font-bold py-2 px-4 rounded-full hover:bg-[#8e7661] transition-colors">←</button>
+                        <button id="next-case" class="bg-[#A58D78] text-white font-bold py-2 px-4 rounded-full hover:bg-[#8e7661] transition-colors">→</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const data = {
+        cce: [
+            { id: 'oportunidades', name: 'Busca de Oportunidades e Iniciativa', description: 'Capacidade de se antecipar aos fatos e agir de forma proativa, criando oportunidades em vez de esperar por elas.' },
+            { id: 'persistencia', name: 'Persistência', description: 'Enfrentar obstáculos significativos sem desistir, reavaliando planos para alcançar o objetivo final.' },
+            { id: 'riscos', name: 'Correr Riscos Calculados', description: 'Mapear, avaliar e minimizar os riscos envolvidos nas decisões, em vez de agir por impulso.' },
+            { id: 'qualidade', name: 'Exigência de Qualidade e Eficiência', description: 'Foco constante em fazer mais e melhor, buscando a melhoria contínua de produtos e processos.' },
+            { id: 'comprometimento', name: 'Comprometimento', description: 'Assumir responsabilidade pessoal, colaborar com a equipe e se dedicar para cumprir o que foi prometido.' },
+            { id: 'informacoes', name: 'Busca de Informações', description: 'Ser um aprendiz contínuo, buscando dados sobre clientes, concorrentes e o mercado para tomar decisões informadas.' },
+            { id: 'metas', name: 'Estabelecimento de Metas', description: 'Definir objetivos claros, mensuráveis e desafiadores que sirvam como um guia para as ações do negócio.' },
+            { id: 'planejamento', name: 'Planejamento e Monitoramento', description: 'Organizar tarefas de forma objetiva, com prazos, e acompanhar sistematicamente o progresso em relação às metas.' },
+            { id: 'persuasao', name: 'Persuasão e Rede de Contatos', description: 'Habilidade de comunicar sua visão, influenciar pessoas e construir relacionamentos comerciais fortes.' },
+            { id: 'autoconfianca', name: 'Independência e Autoconfiança', description: 'Confiar na própria capacidade para tomar decisões difíceis e enfrentar desafios com otimismo.' },
+        ],
+        designThinking: [
+            { id: 'empatia', name: '1. Empatia', description: 'É a fase de descoberta. A equipe busca compreender profundamente as necessidades, dores e desejos dos usuários através de pesquisas, entrevistas e observação.' },
+            { id: 'definicao', name: '2. Definição', description: 'Após a imersão, as informações são sintetizadas para definir claramente qual é o problema real a ser resolvido. Um bom problema é o guia do processo.' },
+            { id: 'ideacao', name: '3. Ideação', description: 'Com o problema definido, a equipe gera uma grande quantidade de soluções criativas, usando técnicas como o brainstorming, sem críticas ou julgamentos.' },
+            { id: 'prototipagem', name: '4. Prototipagem', description: 'As melhores ideias são transformadas em protótipos de baixa fidelidade (desenhos, modelos de papel) para tornar a solução tangível e testável.' },
+            { id: 'teste', name: '5. Teste', description: 'Os protótipos são apresentados a usuários reais para coletar feedback. O aprendizado desta fase alimenta um novo ciclo de melhorias.' },
+        ],
+        bmc: [
+            { id: 'clientes', name: 'Segmentos de Clientes', description: 'Para quem estamos criando valor? Define os diferentes grupos de pessoas ou organizações que a empresa visa servir.' },
+            { id: 'valor', name: 'Proposta de Valor', description: 'O que oferecemos? Descreve o pacote de produtos e serviços que resolvem um problema ou satisfazem uma necessidade do cliente.' },
+            { id: 'canais', name: 'Canais', description: 'Como chegamos aos clientes? Descreve como a empresa se comunica e entrega sua proposta de valor.' },
+            { id: 'relacionamento', name: 'Relacionamento com Clientes', description: 'Como nos relacionamos? Define o tipo de relação estabelecida com cada segmento, que pode ser pessoal, automatizada, etc.' },
+            { id: 'receita', name: 'Fontes de Receita', description: 'Quanto ganhamos? Representa o dinheiro que a empresa gera a partir de cada segmento de cliente.' },
+            { id: 'recursos', name: 'Recursos Principais', description: 'O que precisamos? Descreve os ativos mais importantes (físicos, intelectuais, humanos, financeiros) para o negócio funcionar.' },
+            { id: 'atividades', name: 'Atividades-Chave', description: 'O que fazemos? Descreve as ações mais importantes que a empresa deve realizar para operar com sucesso.' },
+            { id: 'parcerias', name: 'Parcerias Principais', description: 'Com quem contamos? Descreve a rede de fornecedores e parceiros que fazem o modelo de negócio funcionar.' },
+            { id: 'custos', name: 'Estrutura de Custos', description: 'Quanto gastamos? Descreve todos os custos incorridos para operar o modelo de negócio.' },
+        ],
+        marketingP: {
+            produto: { title: 'Produto', description: 'Refere-se ao que você vende, incluindo características, design, qualidade e marca. É a solução para a necessidade do seu cliente.' },
+            preco: { title: 'Preço', description: 'É o valor monetário cobrado pelo produto. Influencia a percepção de qualidade e o posicionamento da marca no mercado.' },
+            praca: { title: 'Praça (Distribuição)', description: 'Refere-se a como o produto chega ao cliente. Envolve os canais de venda, pontos de distribuição (físicos ou online) e logística.' },
+            promocao: { title: 'Promoção (Comunicação)', description: 'Abrange todas as ações para divulgar seu produto e marca, como publicidade, redes sociais e marketing de conteúdo.' },
+        },
+        caseStudies: [
+            {
+                name: 'Magazine Luiza',
+                icon: '🛍️',
+                founder: 'Luiza Helena Trajano',
+                story: 'Transformou uma pequena loja do interior em uma gigante do varejo digital, sendo pioneira no e-commerce brasileiro e focando em uma forte cultura de valorização das pessoas.',
+                lesson: 'Visão de longo prazo, inovação e cultura organizacional forte.'
+            },
+            {
+                name: 'Nubank',
+                icon: '�',
+                founder: 'David Vélez',
+                story: 'Criou um dos maiores bancos digitais do mundo a partir de uma experiência pessoal frustrante com os bancos tradicionais, focando em simplicidade, tecnologia e zero burocracia.',
+                lesson: 'Resolver uma "dor" real do cliente e usar a tecnologia para disruptar um setor.'
+            },
+            {
+                name: 'Cacau Show',
+                icon: '🍫',
+                founder: 'Alexandre Costa',
+                story: 'Começou aos 17 anos vendendo chocolates e, após um grande desafio na Páscoa, fundou a empresa que se tornou a maior rede de chocolates finos do mundo através do modelo de franquias.',
+                lesson: 'Resiliência, identificação de nicho e escalabilidade via franquias.'
+            },
+            {
+                name: 'Beleza Natural',
+                icon: '👩‍🦱',
+                founder: 'Zica Assis',
+                story: 'Inconformada com a falta de produtos para cabelos crespos, criou suas próprias fórmulas em casa e fundou um instituto que valoriza a diversidade da beleza brasileira.',
+                lesson: 'Resolver um problema pessoal e atender a um mercado negligenciado.'
+            }
+        ]
+    };
+
+    const navButtons = document.querySelectorAll('.nav-button');
+    const mobileNav = document.getElementById('mobile-nav');
+    const contentSections = document.querySelectorAll('.content-section');
+
+    function switchTab(targetId) {
+        contentSections.forEach(section => {
+            section.classList.toggle('active', section.id === targetId);
+        });
+        navButtons.forEach(button => {
+            button.classList.toggle('active', button.dataset.target === targetId);
+        });
+        mobileNav.value = targetId;
+    }
+
+    navButtons.forEach(button => {
+        button.addEventListener('click', () => switchTab(button.dataset.target));
+    });
+    
+    mobileNav.addEventListener('change', (e) => switchTab(e.target.value));
+
+    let cceChart;
+    function setupCceSection() {
+        const buttonsContainer = document.getElementById('cce-buttons');
+        const infoContainer = document.getElementById('cce-info');
+        const ctx = document.getElementById('cceChart').getContext('2d');
+        const userScores = new Array(data.cce.length).fill(1);
+        
+        data.cce.forEach((cce, index) => {
+            const button = document.createElement('button');
+            button.className = 'px-3 py-1.5 text-sm font-medium bg-gray-200 text-gray-700 rounded-full hover:bg-gray-300 transition-colors';
+            button.textContent = cce.name;
+            button.addEventListener('click', () => {
+                userScores[index] = userScores[index] >= 5 ? 1 : userScores[index] + 1;
+                updateCceChart();
+                infoContainer.innerHTML = `<h4 class="font-bold text-lg text-[#A58D78]">${cce.name}</h4><p class="text-gray-600">${cce.description}</p>`;
+            });
+            buttonsContainer.appendChild(button);
+        });
+
+        function updateCceChart() {
+            cceChart.data.datasets[0].data = userScores;
+            cceChart.update();
+        }
+
+        cceChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: data.cce.map(c => c.name.split(' ')),
+                datasets: [{
+                    label: 'Seu Perfil Empreendedor',
+                    data: userScores,
+                    backgroundColor: 'rgba(165, 141, 120, 0.2)',
+                    borderColor: 'rgba(165, 141, 120, 1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: 'rgba(165, 141, 120, 1)'
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: '#EAE3DD' },
+                        grid: { color: '#EAE3DD' },
+                        pointLabels: { font: { size: 10 } },
+                        suggestedMin: 0,
+                        suggestedMax: 5,
+                        ticks: {
+                            stepSize: 1,
+                            backdropColor: 'rgba(253, 251, 248, 0.75)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                }
+            }
+        });
+    }
+    
+    function setupIdeacaoSection() {
+        const processContainer = document.getElementById('design-thinking-process');
+        const infoContainer = document.getElementById('design-thinking-info');
+
+        data.designThinking.forEach((step, index) => {
+            const stepElement = document.createElement('div');
+            stepElement.className = 'flex items-center flex-col md:flex-row';
+            
+            const card = document.createElement('div');
+            card.className = 'card p-4 w-48 text-center cursor-pointer';
+            card.innerHTML = `<h4 class="font-bold text-lg">${step.name}</h4>`;
+            card.addEventListener('click', () => {
+                infoContainer.innerHTML = `<h4 class="font-bold text-xl text-[#A58D78]">${step.name}</h4><p class="text-gray-600 mt-2">${step.description}</p>`;
+                document.querySelectorAll('#design-thinking-process .card').forEach(c => c.classList.remove('bg-[#EAE3DD]'));
+                card.classList.add('bg-[#EAE3DD]');
+            });
+            stepElement.appendChild(card);
+
+            if (index < data.designThinking.length - 1) {
+                const arrow = document.createElement('div');
+                arrow.className = 'text-2xl text-gray-400 my-2 md:mx-4 transform rotate-90 md:rotate-0';
+                arrow.innerHTML = '→';
+                stepElement.appendChild(arrow);
+            }
+            
+            processContainer.appendChild(stepElement);
+        });
+    }
+
+    function setupPlanejamentoSection() {
+        const bmcGrid = document.querySelector('.bmc-grid');
+        const bmcInfo = document.getElementById('bmc-info');
+        data.bmc.forEach(block => {
+            const blockEl = document.createElement('div');
+            blockEl.className = 'bmc-block';
+            blockEl.textContent = block.name;
+            blockEl.addEventListener('click', () => {
+                bmcInfo.innerHTML = `<h4 class="font-bold text-lg text-[#A58D78]">${block.name}</h4><p class="text-gray-600">${block.description}</p>`;
+            });
+            bmcGrid.appendChild(blockEl);
+        });
+
+        document.getElementById('calculatePrice').addEventListener('click', () => {
+            const cost = parseFloat(document.getElementById('cost').value);
+            const expenses = parseFloat(document.getElementById('expenses').value);
+            const profit = parseFloat(document.getElementById('profit').value);
+            const resultDiv = document.getElementById('priceResult');
+
+            if (isNaN(cost) || isNaN(expenses) || isNaN(profit)) {
+                resultDiv.textContent = 'Por favor, preencha todos os campos.';
+                resultDiv.classList.add('text-red-500');
+                return;
+            }
+            
+            const totalPercentage = expenses + profit;
+            if (totalPercentage >= 100) {
+                resultDiv.textContent = 'A soma de despesas e lucro não pode ser >= 100%.';
+                resultDiv.classList.add('text-red-500');
+                return;
+            }
+
+            const markup = 100 / (100 - totalPercentage);
+            const price = cost * markup;
+            
+            resultDiv.textContent = `Preço de Venda Sugerido: R$ ${price.toFixed(2)}`;
+            resultDiv.classList.remove('text-red-500');
+        });
+        
+        const structureCtx = document.getElementById('structureChart').getContext('2d');
+        new Chart(structureCtx, {
+            type: 'bar',
+            data: {
+                labels: ['MEI', 'Microempresa (ME)', 'Pequeno Porte (EPP)'],
+                datasets: [{
+                    label: 'Faturamento Anual Máximo (R$)',
+                    data: [81000, 360000, 4800000],
+                    backgroundColor: [
+                        'rgba(165, 141, 120, 0.6)',
+                        'rgba(165, 141, 120, 0.8)',
+                        'rgba(165, 141, 120, 1.0)',
+                    ],
+                    borderColor: [
+                        'rgba(165, 141, 120, 1)',
+                        'rgba(165, 141, 120, 1)',
+                        'rgba(165, 141, 120, 1)',
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        type: 'logarithmic',
+                        ticks: {
+                            callback: function(value, index, values) {
+                                if (value === 10000 || value === 100000 || value === 1000000 || value === 5000000) {
+                                    return 'R$' + value.toLocaleString('pt-BR');
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.x !== null) {
+                                    label += 'R$ ' + context.parsed.x.toLocaleString('pt-BR');
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function setupExecucaoSection() {
+        const pCards = document.querySelectorAll('.marketing-p-card');
+        const pInfo = document.getElementById('marketing-p-info');
+        pCards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                const pData = data.marketingP[card.dataset.p];
+                pInfo.innerHTML = `<h4 class="font-bold text-lg text-[#A58D78]">${pData.title}</h4><p class="text-gray-600">${pData.description}</p>`;
+            });
+        });
+
+        let currentCaseIndex = 0;
+        const caseContent = document.getElementById('case-study-content');
+        const prevBtn = document.getElementById('prev-case');
+        const nextBtn = document.getElementById('next-case');
+
+        function showCaseStudy(index) {
+            const caseData = data.caseStudies[index];
+            caseContent.innerHTML = `
+                <div class="text-center">
+                    <div class="text-5xl mb-3">${caseData.icon}</div>
+                    <h4 class="font-bold text-xl">${caseData.name}</h4>
+                    <p class="text-sm text-gray-500 mb-4">Fundador(a): ${caseData.founder}</p>
+                </div>
+                <p class="text-gray-600 mb-4">${caseData.story}</p>
+                <div class="bg-gray-50 p-3 rounded-lg">
+                    <p class="text-sm font-semibold text-[#A58D78]">Principal Lição:</p>
+                    <p class="text-sm text-gray-700">${caseData.lesson}</p>
+                </div>
+            `;
+        }
+
+        prevBtn.addEventListener('click', () => {
+            currentCaseIndex = (currentCaseIndex - 1 + data.caseStudies.length) % data.caseStudies.length;
+            showCaseStudy(currentCaseIndex);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentCaseIndex = (currentCaseIndex + 1) % data.caseStudies.length;
+            showCaseStudy(currentCaseIndex);
+        });
+
+        showCaseStudy(0);
+    }
+
+    setupCceSection();
+    setupIdeacaoSection();
+    setupPlanejamentoSection();
+    setupExecucaoSection();
+});
+</script>
+
+</body>
+</html>
+�
